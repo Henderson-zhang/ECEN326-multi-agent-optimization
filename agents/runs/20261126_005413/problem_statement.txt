@@ -1,0 +1,30 @@
+OBJECTIVE: Minimise the total quiescent power dissipation (all supplies, no input signal, closed-loop test circuit) while meeting every constraint below.
+
+DESIGN VARIABLES (name: min .. max, kind, part, meaning):
+  VDD: 3 .. 5, volt, V1, supply of the output stage (drivers + BJTs), <= 5 V
+  VDDC: 2.5 .. 5, volt, -, supply of the CMOS core (bias, stage 1, stage 2), <= VDD; derived from VDD
+  RB: 10000 .. 220000, E24, R1, bias resistor, sets Iref = (VDDC - VGS8)/RB
+  CC: 1e-12 .. 4.7e-11, E12, C1, Miller compensation capacitor
+  RF: 22000 .. 470000, E24, R2, resistor in parallel with C1
+  RSN: 100 .. 10000, E24, R3, NMOS driver source resistor
+  RSP: 47 .. 4700, E24, R4, PMOS driver source resistor
+  REIN: 47 .. 2200, E24, R5, R11, mirror input emitter resistors (sets output idle current with RSN/RSP)
+  NOUT: 1 .. 6, int, Q1-Q4, Q7-Q10, number of parallel output BJTs per side
+  CX: 0 .. 4.7e-11, E12, C2, node-X compensation capacitor (0 = removed)
+  RFB: 39000 .. 100000, E24, R21, feedback resistor of the inverting test (Ri = 10k fixed), sets beta
+  fixed: Ri (R20) = 10000, output emitter resistors 1 ohm, base resistors R6/R12 1k, load 8 ohm
+
+CONSTRAINTS (all must hold):
+  gain >= 25.0 V/V: open-loop |Av| at 1 kHz into 8 ohm
+  rin_min >= 200000.0 ohm: input resistance, minimum over 100 Hz-100 kHz
+  f3db > 200000.0 Hz: open-loop -3 dB bandwidth
+  hd_db < -30.0 dB: worst single harmonic (2nd-9th) relative to the fundamental, inverting closed loop, 500 mV 10 kHz in
+  swing >= 2.0 V: output peak, both polarities, into 8 ohm in that test
+  hf_db < -40.0 dB: largest spectral line above 150 kHz in that test (no oscillation)
+  p_bjt <= 0.625 W: average dissipation of the hottest output BJT (2N3904/2N3906 rating 625 mW)
+  p_mos <= 0.1 W: average dissipation of the hottest CMOS driver (CD4007: 100 mW per transistor)
+  vdd <= 5.0 V: highest supply voltage
+  standard == True : every R on the E24 series, every C on the E12 series
+
+BASELINE (hand design): {'VDD': 5.0, 'VDDC': 5.0, 'RB': 33000.0, 'CC': 4.7e-12, 'RF': 91000.0, 'RSN': 1500.0, 'RSP': 330, 'REIN': 220, 'NOUT': 4, 'CX': 1.5e-11, 'RFB': 51000.0}
+BUDGET: 16 simulated candidates

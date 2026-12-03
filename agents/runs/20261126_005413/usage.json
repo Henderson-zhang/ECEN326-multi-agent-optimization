@@ -1,0 +1,8 @@
+{
+ "input_tokens": 93139,
+ "output_tokens": 6113,
+ "calls": 33,
+ "provider": "openai",
+ "model": "gemini-flash-lite-latest",
+ "effort": null
+}
